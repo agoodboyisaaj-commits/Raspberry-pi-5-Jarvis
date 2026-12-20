@@ -1,13 +1,2 @@
-[Unit]
-Description=Connect Bluetooth speaker
-After=bluetooth.service
-Requires=bluetooth.service
+dont mind this
 
-[Service]
-Type=oneshot
-# Replace <speaker-mac> with your speaker's Bluetooth address (e.g. 40:EF:4C:E6:51:08)
-ExecStart=/usr/bin/bluetoothctl connect <speaker-mac>
-RemainAfterExit=yes
-
-[Install]
-WantedBy=multi-user.target
