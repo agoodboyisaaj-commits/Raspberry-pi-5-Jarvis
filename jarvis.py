@@ -26,16 +26,23 @@ import wave
 import numpy as np
 import sounddevice as sd
 
+# Show print() output immediately in `journalctl` instead of buffering it.
+try:
+    sys.stdout.reconfigure(line_buffering=True)
+    sys.stderr.reconfigure(line_buffering=True)
+except Exception:
+    pass
+
 # ----------------------------- Settings ---------------------------------
 GEMINI_MODEL = "gemini-3.5-flash-lite"  # free + fast; change if the name ever errors
 # How Jarvis plays audio. The Bluetooth speaker via bluez-alsa. Set to "" to use the system default.
 SPEAKER_DEVICE = "bluealsa:DEV=40:EF:4C:E6:51:08,PROFILE=a2dp"
-WHISPER_MODEL = "base.en"               # "tiny.en" = faster, "small.en" = more accurate
+WHISPER_MODEL = "tiny.en"               # "tiny.en" = faster, "base.en" = more accurate
 PIPER_VOICE = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                            "en_GB-alan-medium.onnx")
 WAKE_THRESHOLD = 0.5                    # raise if it wakes by accident, lower if it misses you
 SILENCE_RMS = 1200                      # mic loudness counted as "talking"; adjust for your mic
-SILENCE_SECONDS = 0.8                   # pause length that ends your question
+SILENCE_SECONDS = 0.5                   # pause length that ends your question (lower = snappier)
 WAIT_FOR_QUESTION_SECONDS = 4           # how long it waits if you pause after "Hey Jarvis"
 MAX_RECORD_SECONDS = 8
 
@@ -105,6 +112,9 @@ last_answer = ""
 
 def speak(text):
     global last_answer
+    text = (text or "").strip()
+    if not text:
+        return                      # nothing to say -> don't feed aplay an empty file
     last_answer = text
     print(f"Jarvis: {text}")
     path = "/tmp/jarvis_reply.wav"
@@ -485,7 +495,12 @@ def record_question(stream, preroll):
 
 
 def transcribe(audio):
-    segments, _ = stt.transcribe(audio, language="en", beam_size=1)
+    segments, _ = stt.transcribe(
+        audio, language="en", beam_size=1,
+        vad_filter=True,                    # skip silent parts -> less audio to process
+        condition_on_previous_text=False,   # no cross-clip context -> a bit faster
+        without_timestamps=True,
+    )
     return " ".join(s.text for s in segments).strip()
 
 
