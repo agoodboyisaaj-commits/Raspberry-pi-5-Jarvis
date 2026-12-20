@@ -1,0 +1,6 @@
+openwakeword
+faster-whisper
+piper-tts
+google-genai
+sounddevice
+numpy

@@ -1,0 +1,14 @@
+# Secrets — NEVER commit your API key
+.jarvis.env
+
+# Jarvis runtime files
+.jarvis_todo.txt
+
+# Python
+__pycache__/
+*.pyc
+jarvis-env/
+venv/
+
+# OS junk
+.DS_Store
