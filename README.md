@@ -168,7 +168,7 @@ echo 'GEMINI_API_KEY=YOUR_API_KEY_HERE' > ~/.jarvis.env
 
 ```bash
 cd ~
-git clone https://github.com/YOUR_USERNAME/jarvis-pi.git
+git clone https://github.com/agoodboyisaaj-commits/Raspberry-pi-5-Jarvis
 cd jarvis-pi
 
 python3 -m venv ~/jarvis-env
