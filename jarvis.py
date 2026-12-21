@@ -37,7 +37,7 @@ except Exception:
 GEMINI_MODEL = "gemini-3.5-flash-lite"  # free + fast; change if the name ever errors
 # How Jarvis plays audio. The Bluetooth speaker via bluez-alsa. Set to "" to use the system default.
 SPEAKER_DEVICE = "bluealsa:DEV=40:EF:4C:E6:51:08,PROFILE=a2dp"
-WHISPER_MODEL = "tiny.en"               # "tiny.en" = faster, "base.en" = more accurate
+WHISPER_MODEL = "base.en"               # "tiny.en" = faster, "base.en" = more accurate
 PIPER_VOICE = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                            "en_GB-alan-medium.onnx")
 WAKE_THRESHOLD = 0.5                    # raise if it wakes by accident, lower if it misses you
@@ -496,10 +496,14 @@ def record_question(stream, preroll):
 
 def transcribe(audio):
     segments, _ = stt.transcribe(
-        audio, language="en", beam_size=1,
-        vad_filter=True,                    # skip silent parts -> less audio to process
-        condition_on_previous_text=False,   # no cross-clip context -> a bit faster
+        audio, language="en", beam_size=5,   # higher = more accurate (a little slower)
+        vad_filter=True,                     # skip silent parts
+        condition_on_previous_text=False,
         without_timestamps=True,
+        # nudge the model toward the words it's most likely to hear:
+        initial_prompt="Hey Jarvis. Play music, stop, set a timer, "
+                       "what's the weather, what time is it, roll a dice, "
+                       "pick a number, remind me, turn off, good morning.",
     )
     return " ".join(s.text for s in segments).strip()
 
